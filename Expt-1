@@ -1,0 +1,70 @@
+/**
+ * FetchEmployeeData.java
+ * ----------------------
+ * A simple Java program that connects to a MySQL database using JDBC
+ * and retrieves all records from the Employee table.
+ *
+ * Table structure:
+ *   Employee(EmpID INT, Name VARCHAR(50), Salary DOUBLE)
+ *
+ * Author: [Your Name]
+ * Date: [Date]
+ */
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import java.sql.SQLException;
+
+public class FetchEmployeeData {
+
+    // Database credentials
+    private static final String JDBC_URL = "jdbc:mysql://localhost:3306/your_database_name";
+    private static final String USER = "your_username";
+    private static final String PASSWORD = "your_password";
+
+    public static void main(String[] args) {
+
+        // Step 1: Load MySQL JDBC Driver (optional for modern JDBC)
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            System.out.println("MySQL JDBC Driver not found. Please add it to your classpath.");
+            e.printStackTrace();
+            return;
+        }
+
+        // Step 2: Establish a connection
+        try (Connection conn = DriverManager.getConnection(JDBC_URL, USER, PASSWORD);
+             Statement stmt = conn.createStatement()) {
+
+            System.out.println("Connected to the database successfully!");
+
+            // Step 3: Execute SQL query
+            String sql = "SELECT EmpID, Name, Salary FROM Employee";
+            ResultSet rs = stmt.executeQuery(sql);
+
+            // Step 4: Process the result set
+            System.out.println("\n--- Employee Table ---");
+            System.out.printf("%-10s %-20s %-10s%n", "EmpID", "Name", "Salary");
+            System.out.println("------------------------------------------");
+
+            while (rs.next()) {
+                int empId = rs.getInt("EmpID");
+                String name = rs.getString("Name");
+                double salary = rs.getDouble("Salary");
+
+                System.out.printf("%-10d %-20s %-10.2f%n", empId, name, salary);
+            }
+
+            // Step 5: Close resources (ResultSet auto-closes with try-with-resources)
+            rs.close();
+            System.out.println("\nData fetched successfully!");
+
+        } catch (SQLException e) {
+            System.out.println("Database connection or query failed!");
+            e.printStackTrace();
+        }
+    }
+}
